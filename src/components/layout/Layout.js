@@ -1,4 +1,4 @@
-import { Header } from "@/layout/Header";
+import { Header } from "./Header";
 
 export default function Layout({ children }) {
   return (

@@ -2,6 +2,8 @@ import Layout from "@/layout/Layout";
 import "./globals.css";
 import { vazir } from "@/utils/fonts";
 import NextAuthProvider from "@/providers/NextAuthProvider";
+import { WalletProvider } from "../context/WalletContext";
+import { SubscriptionProvider } from "../context/SubscriptionContext"; // ← اضافه شده
 
 export const metadata = {
   title: "Create Next App",
@@ -13,7 +15,11 @@ export default function RootLayout({ children }) {
     <html lang="fa" dir="rtl">
       <body className={vazir.className}>
         <NextAuthProvider>
-          <Layout>{children}</Layout>
+          <WalletProvider>
+            <SubscriptionProvider> {/* ← اینجا */}
+              <Layout>{children}</Layout>
+            </SubscriptionProvider>
+          </WalletProvider>
         </NextAuthProvider>
       </body>
     </html>

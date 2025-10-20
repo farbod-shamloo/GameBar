@@ -1,17 +1,19 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
+import { FcGoogle } from "react-icons/fc";
 import toast, { Toaster } from "react-hot-toast";
 import { ThreeDots } from "react-loader-spinner";
 
 export default function SignupPage() {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rePassword, setRePassword] = useState("");
   const [loading, setLoading] = useState(false);
-
   const router = useRouter();
 
   // بررسی سطح امنیت پسورد
@@ -27,7 +29,11 @@ export default function SignupPage() {
 
   const strength = getPasswordStrength(password);
   const strengthColor =
-    strength <= 2 ? "bg-red-500" : strength <= 4 ? "bg-yellow-400" : "bg-green-500";
+    strength <= 2
+      ? "bg-red-500"
+      : strength <= 4
+      ? "bg-yellow-400"
+      : "bg-green-500";
   const strengthText =
     strength <= 2 ? "ضعیف" : strength <= 4 ? "متوسط" : "عالی";
 
@@ -40,9 +46,7 @@ export default function SignupPage() {
     }
 
     if (strength < 3) {
-      toast.error(
-        "رمز باید حداقل شامل حرف بزرگ، حرف کوچک، عدد و علامت باشد و حداقل ۸ کاراکتر"
-      );
+      toast.error("رمز باید شامل حروف بزرگ، کوچک، عدد و علامت باشد");
       return;
     }
 
@@ -50,7 +54,7 @@ export default function SignupPage() {
     try {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ name, email, password }),
         headers: { "Content-Type": "application/json" },
       });
 
@@ -58,7 +62,7 @@ export default function SignupPage() {
       setLoading(false);
 
       if (res.status === 201) {
-        toast.success("ثبت‌نام موفق! به صفحه ورود هدایت می‌شوید");
+        toast.success("ثبت‌نام موفق! در حال انتقال به ورود...");
         router.push("/signin");
       } else {
         toast.error(data.error || "خطا در ثبت‌نام");
@@ -70,53 +74,76 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-900 p-4">
-      <div className="w-full max-w-sm bg-gray-800 rounded-xl shadow-md p-6 border border-gray-700">
-        <h2 className="text-2xl font-semibold text-white mb-6 text-center">
-          ثبت‌نام
+    <div className="min-h-screen flex items-center justify-center bg-[#0a0a0e] relative overflow-hidden p-4">
+      {/* افکت پس‌زمینه نئون */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,#ff7b00_0%,#0a0a0e_70%)] opacity-30 blur-3xl" />
+
+      <div className="w-full max-w-sm bg-[#141418]/90 border border-[#2c2d31] rounded-2xl shadow-[0_0_30px_#00000060] p-6 backdrop-blur-xl relative z-10 animate-fade-in">
+        <h2 className="text-2xl font-semibold text-white mb-6 text-center tracking-wide">
+          🧩 ساخت حساب کاربری
         </h2>
-        <form className="flex flex-col gap-4" onSubmit={signupHandler}>
+
+        <form onSubmit={signupHandler} className="flex flex-col gap-5">
+          {/* نام */}
           <input
-            type="email"
-            placeholder="ایمیل"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
+            type="text"
+            placeholder="نام و نام خانوادگی"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full p-3 rounded-lg bg-[#1c1d21] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-[0_0_15px_#ff7b0030] transition-all"
             required
           />
 
+          {/* ایمیل */}
+          <input
+            type="email"
+            placeholder="ایمیل خود را وارد کنید"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full p-3 rounded-lg bg-[#1c1d21] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-[0_0_15px_#ff7b0030] transition-all"
+            required
+          />
+
+          {/* رمز عبور */}
           <div className="flex flex-col">
             <input
               type="password"
               placeholder="رمز عبور"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
+              className="w-full p-3 rounded-lg bg-[#1c1d21] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-[0_0_15px_#ff7b0030] transition-all"
               required
             />
-            {/* نوار قدرت پسورد */}
+
             {password.length > 0 && (
               <div className="mt-3">
-                <div className="h-2 w-full bg-gray-600 rounded">
-                  <div className={`h-2 rounded ${strengthColor}`} style={{ width: `${(strength / 5) * 100}%` }}></div>
+                <div className="h-2 w-full bg-gray-700 rounded">
+                  <div
+                    className={`h-2 rounded transition-all duration-500 ${strengthColor}`}
+                    style={{ width: `${(strength / 5) * 100}%` }}
+                  ></div>
                 </div>
-                <p className="text-right text-sm text-gray-300 mt-1">{strengthText}</p>
+                <p className="text-right text-sm text-gray-400 mt-1">
+                  {strengthText}
+                </p>
               </div>
             )}
           </div>
 
+          {/* تکرار رمز */}
           <input
             type="password"
             placeholder="تکرار رمز عبور"
             value={rePassword}
             onChange={(e) => setRePassword(e.target.value)}
-            className="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
+            className="w-full p-3 rounded-lg bg-[#1c1d21] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-[0_0_15px_#ff7b0030] transition-all"
             required
           />
 
+          {/* دکمه ثبت‌نام */}
           {loading ? (
             <ThreeDots
-              color="#ff6900"
+              color="#ff7b00"
               height={45}
               ariaLabel="three-dots-loading"
               visible={true}
@@ -125,20 +152,42 @@ export default function SignupPage() {
           ) : (
             <button
               type="submit"
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold p-3 rounded-lg transition"
+              className="relative w-full bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-500 hover:to-orange-600 text-white font-semibold p-3 rounded-lg transition-all active:scale-95 shadow-[0_0_20px_#ff7b0040]"
             >
               ثبت‌نام
+              <span className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-400 to-transparent opacity-0 hover:opacity-20 transition-all"></span>
             </button>
           )}
         </form>
 
-        <div className="flex items-center justify-center mt-4 text-center text-gray-400 gap-2">
-          <p>قبلا ثبت‌نام کردی؟ </p>
-          <p className="text-orange-500 font-semibold hover:underline">
-            <Link href="/signin">ورود</Link>
+        {/* یا: ثبت‌نام سریع با گوگل */}
+        <div className="flex items-center gap-3 my-4">
+          <div className="h-px flex-1 bg-[#2c2d31]" />
+          <span className="text-sm text-gray-400">یا</span>
+          <div className="h-px flex-1 bg-[#2c2d31]" />
+        </div>
+        <button
+          onClick={() => signIn("google", { callbackUrl: "/" })}
+          className="w-full flex items-center justify-center gap-2 bg-white text-black font-semibold p-3 rounded-lg transition-all active:scale-95 hover:bg-gray-100 border border-gray-200"
+        >
+          <FcGoogle size={20} />
+          ثبت‌نام سریع با گوگل
+        </button>
+
+        {/* ورود */}
+        <div className="flex justify-center items-center gap-2 mt-6 text-center text-gray-400">
+          <span> قبلاً حساب داری؟</span>
+          <p className="text-orange-500 ">
+            <Link
+              href="/signin"
+              className="text-orange-500 font-semibold hover:underline hover:text-orange-400"
+            >
+              ورود
+            </Link>
           </p>
         </div>
       </div>
+
       <Toaster />
     </div>
   );

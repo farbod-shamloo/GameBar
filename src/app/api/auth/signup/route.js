@@ -6,9 +6,7 @@ import { hashPassword } from "@/utils/auth";
 export async function POST(req) {
   try {
     await connectDB();
-
-    const { email, password } = await req.json();
-    console.log({ email, password });
+    const { email, password, name } = await req.json();
 
     if (!email || !password) {
       return NextResponse.json(
@@ -18,8 +16,6 @@ export async function POST(req) {
     }
 
     const existingUser = await User.findOne({ email });
-    console.log(existingUser);
-
     if (existingUser) {
       return NextResponse.json(
         { error: "این حساب کاربری وجود دارد" },
@@ -30,22 +26,18 @@ export async function POST(req) {
     const hashedPassword = await hashPassword(password);
 
     const newUser = await User.create({
-      email: email,
+      email,
       password: hashedPassword,
+      name,
     });
-    console.log(newUser);
-
     return NextResponse.json(
-      { message: "حساب کاربری ایجاد شد" },
+      { message: "حساب کاربری ایجاد شد", user: newUser },
       { status: 201 }
     );
   } catch (err) {
-    console.log(err);
     return NextResponse.json(
       { error: "مشکلی در سرور رخ داده است" },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }
